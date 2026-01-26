@@ -12,6 +12,8 @@ cp .env.example .env
 
 ## AI SDK (TypeScript)
 
+![CI Status](https://github.com/moyai-ai/demo-agents-implementations/actions/workflows/daily-ai-sdk-demo-agent.yml/badge.svg)
+
 Vercel AI SDK agent with OpenTelemetry instrumentation.
 
 ```bash

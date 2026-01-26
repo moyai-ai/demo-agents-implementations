@@ -1,0 +1,49 @@
+name: Daily AI SDK Demo Agent
+
+on:
+  schedule:
+    # 7:00 AM CET = 06:00 UTC
+    # Note: During CEST (summer), this runs at 8 AM local time.
+    # Change to '0 5 * * *' during summer if exact 7 AM is needed.
+    - cron: '0 6 * * *'
+
+  workflow_dispatch:
+    # Manual trigger via GitHub Actions UI
+
+permissions:
+  contents: read
+
+jobs:
+  run-demo-agent:
+    name: Run AI SDK Demo Agent
+    runs-on: ubuntu-latest
+    if: github.repository == 'moyai-ai/demo-agents-implementations'
+    environment: production
+    timeout-minutes: 10
+
+    env:
+      SERVICE_NAME: ai-sdk-demo-agent
+      SERVICE_VERSION: '0.1.0'
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OTEL_COLLECTOR_URL: ${{ secrets.OTEL_COLLECTOR_URL }}
+      OTEL_AUTH_TOKEN: ${{ secrets.OTEL_AUTH_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3 # v2.1.2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        working-directory: ai-sdk
+        run: bun install --frozen-lockfile
+
+      - name: Run demo agent
+        working-directory: ai-sdk
+        run: bun run src/index.ts
